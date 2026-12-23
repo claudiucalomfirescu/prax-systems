@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM calls by user</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#f6f7f9, #10151c); --card: light-dark(#fff, #19212b); --ink: light-dark(#1b2430, #e6ebf1);
+  --muted: light-dark(#5d6a79, #98a5b4); --line: light-dark(#dce1e7, #2c3743); --accent: light-dark(#1f5fbf, #7db0ff);
+  --c0: light-dark(#1f6fd1, #5b9dff); --c1: light-dark(#c4570f, #f0925a); --c2: light-dark(#1b8a5a, #4fc48f); --c3: light-dark(#8a4fc0, #bd8cf0); --c4: light-dark(#a37a00, #d9b23c); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1280px; padding: 20px; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; } h2 { font-size: 14px; margin: 0 0 10px; }
+#filter { color: var(--muted); } #reload { margin-left: auto; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+#kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
+#kpis b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; } #kpis span, .meta { color: var(--muted); font-size: 12px; }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+.top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); margin-bottom: 14px; }
+@media (max-width: 860px) { .grid, .top { grid-template-columns: minmax(0, 1fr); } }
+#chart svg { width: 100%; display: block; } #chart text { fill: var(--muted); font-size: 11px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; } .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; }
+table { width: 100%; border-collapse: collapse; } th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); } .n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; } tbody tr:hover, tr.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#sessions, #detail { max-height: 620px; overflow: auto; }
+.msg { border-left: 3px solid var(--line); padding: 4px 10px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg i { display: block; font-style: normal; font-size: 12px; color: var(--muted); }
+.msg.user { border-color: var(--c0); } .msg.assistant { border-color: var(--c2); } .msg.call { border-color: var(--c1); }
+.msg.call, .msg.tool { font: 12px/1.5 ui-monospace, monospace; } .error { color: light-dark(#b3261e, #ff8a80); }
+</style>
+</head>
+<body>
+<header><h1>LLM calls by user</h1><span id="filter"></span><button id="reload">Reload</button></header>
+<div id="kpis"></div>
+<div class="grid top">
+  <section class="card"><h2>Calls per day, by user</h2><div id="chart"></div></section>
+  <section class="card"><h2>Users</h2><div id="users"></div></section>
+</div>
+<div class="grid">
+  <section class="card"><h2>Sessions</h2><div id="sessions"></div></section>
+  <section class="card"><h2>Conversation</h2><div id="detail"></div></section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { calls: [], user: null, session: null };
+
+/** el("td.n", { title }, ...children): strings become text nodes, so logged text can never become markup. */
+function el(tag, props = {}, ...children) {
+  const [name, ...classes] = tag.split(".");
+  const svg = ["svg", "rect", "text", "line", "title"].includes(name);
+  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", name) : document.createElement(name);
+  if (classes.length) node.setAttribute("class", classes.join(" "));
+  for (const [k, v] of Object.entries(props)) k.startsWith("on") ? (node[k] = v) : node.setAttribute(k, v);
+  node.append(...children.filter((c) => c != null));
+  return node;
+}
+const sum = (rows, f) => rows.reduce((t, r) => t + (f(r) || 0), 0);
+const groupBy = (rows, f) => Map.groupBy(rows, f);
+const num = (n) => Math.round(n).toLocaleString("en");
+const users = () => [...new Set(state.calls.map((c) => c.user))].sort();
+const color = (user) => `var(--c${users().indexOf(user) % 5})`;
+const isError = (c) => c.error || c.status >= 400;
+
+function table(heads, rows) {
+  return el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((h, i) => el(i > 1 ? "th.n" : "th", {}, h)))),
+    el("tbody", {}, ...rows.map(({ cells, on, pick }) => el(on ? "tr.on" : "tr", { tabindex: 0, onclick: pick, onkeydown: (e) => e.key === "Enter" && pick() },
+      ...cells.map((c, i) => el(i > 1 ? "td.n" : "td", {}, c))))));
+}
+
+function drawChart(rows) {
+  const byDay = groupBy(rows, (c) => c.ts.slice(0, 10));
+  const days = [];
+  if (byDay.size) {
+    const seen = [...byDay.keys()].sort();
+    for (let d = new Date(seen[0]); d <= new Date(seen.at(-1)); d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+  }
+  const W = 640, H = 180, top = Math.max(1, ...[...byDay.values()].map((r) => r.length)), step = (W - 34) / Math.max(1, days.length);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H + 22}`, role: "img", "aria-label": "Calls per day, one colour per user" },
+    ...[0, 0.5, 1].flatMap((f) => [el("line", { x1: 30, x2: W, y1: H - f * (H - 14), y2: H - f * (H - 14), stroke: "var(--line)" }),
+      el("text", { x: 25, y: H - f * (H - 14) + 4, "text-anchor": "end" }, String(Math.round(f * top)))]));
+  days.forEach((day, i) => {
+    let y = H;
+    const x = 32 + i * step;
+    for (const [user, calls] of [...groupBy(byDay.get(day) ?? [], (c) => c.user)].sort()) {
+      const h = (calls.length / top) * (H - 14);
+      svg.append(el("rect", { x: x + step * 0.15, y: (y -= h), width: Math.min(60, step * 0.7), height: Math.max(0, h - 1), rx: 2, fill: color(user) },
+        el("title", {}, `${day} · ${user}: ${calls.length} calls`)));
+    }
+    if (i % Math.ceil(days.length / 10) === 0) svg.append(el("text", { x: x + step * 0.15, y: H + 16 }, day.slice(5)));
+  });
+  const legend = el("div.legend", {}, ...[...new Set(rows.map((c) => c.user))].sort().map((u) => el("span", {}, el("span.dot", { style: `background:${color(u)}` }), u)));
+  $("chart").replaceChildren(svg, legend);
+}
+
+function draw() {
+  const rows = state.calls.filter((c) => !state.user || c.user === state.user);
+  $("filter").textContent = state.user ? `showing only ${state.user}` : "";
+  const sessions = [...groupBy(rows, (c) => c.session)];
+  const tiles = {
+    calls: num(rows.length), sessions: num(sessions.length), users: num(new Set(rows.map((c) => c.user)).size),
+    tokens: num(sum(rows, (c) => c.total_tokens)), errors: num(rows.filter(isError).length),
+    "average latency": `${(sum(rows, (c) => c.duration_ms) / 1000 / (rows.length || 1)).toFixed(1)} s`,
+    "paid spend": `$${sum(rows, (c) => c.cost_usd).toFixed(2)}`,
+  };
+  $("kpis").replaceChildren(...Object.entries(tiles).map(([k, v]) => el("div.card", {}, el("b", {}, v), el("span", {}, k))));
+  drawChart(rows);
+  $("users").replaceChildren(table(["User", "Dept", "Sessions", "Calls", "Tokens"], users().map((user) => {
+    const own = state.calls.filter((c) => c.user === user);
+    return {
+      cells: [el("span", {}, el("span.dot", { style: `background:${color(user)}` }), user), own.at(-1).dept ?? "",
+        num(new Set(own.map((c) => c.session)).size), num(own.length), num(sum(own, (c) => c.total_tokens))],
+      on: user === state.user,
+      pick: () => { state.user = state.user === user ? null : user; state.session = null; draw(); },
+    };
+  })));
+  $("sessions").replaceChildren(rows.length ? table(["Start", "Agent", "Calls", "Tokens"], sessions.reverse().map(([id, own]) => ({
+    cells: [own[0].ts.slice(5, 16).replace("T", " "), el("span", {}, el("span.dot", { style: `background:${color(own[0].user)}` }), `${own[0].agent} (${own[0].user})`),
+      num(own.length), num(sum(own, (c) => c.total_tokens))],
+    on: id === state.session,
+    pick: () => { state.session = id; draw(); },
+  }))) : el("p.meta", {}, "No calls logged yet."));
+  if (state.session) showSession(state.session);
+  else $("detail").replaceChildren(el("p.meta", {}, "Pick a session to read what was said."));
+}
+
+const textOf = (content) => (typeof content === "string" ? content : Array.isArray(content) ? content.map((p) => p.text ?? `[${p.type}]`).join("\n") : "");
+const bubble = (kind, label, text) => el(`div.msg.${kind}`, {}, el("i", {}, label), text);
+
+/** Rebuild the conversation: each request repeats the history, so show only what it added, then the answer. */
+async function showSession(id) {
+  const calls = await (await fetch(`/api/session/${encodeURIComponent(id)}`)).json();
+  if (id !== state.session) return;
+  const out = [el("p.meta", {}, `${id} · ${calls[0].agent} for ${calls[0].user}`)];
+  let shown = 0;
+  for (const c of calls) {
+    const messages = c.request?.messages ?? [];
+    for (const m of messages.slice(shown)) {
+      if (m.role === "assistant") continue;  // already shown as the previous call's answer
+      out.push(bubble(m.role === "tool" ? "tool" : "user", m.role === "tool" ? "tool result" : m.role, textOf(m.content)));
+    }
+    shown = messages.length;
+    const answer = c.response?.choices?.[0]?.message;
+    for (const t of answer?.tool_calls ?? []) out.push(bubble("call", "tool call", `${t.function.name}(${t.function.arguments})`));
+    if (textOf(answer?.content)) out.push(bubble("assistant", c.agent, textOf(answer.content)));
+    if (isError(c)) out.push(el("div.msg.error", {}, `${c.status}: ${c.error?.message ?? "error"}`));
+    out.push(el("div.meta", {}, [c.ts.slice(11, 19), `${(c.duration_ms / 1000).toFixed(1)} s`, c.upstream_model ?? c.model, c.route, `${num(c.total_tokens ?? 0)} tokens`].filter(Boolean).join(" · ")));
+  }
+  $("detail").replaceChildren(...out);
+}
+
+async function load() {
+  state.calls = await (await fetch("/api/calls")).json();
+  draw();
+}
+$("reload").onclick = load;
+load();
+</script>
+</body>
+</html>
