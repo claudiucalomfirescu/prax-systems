@@ -22,7 +22,8 @@ One file: `explainers/index.html`. Self-contained (inline CSS/JS/SVG, no CDN, no
 # The README diagram: `explainers/readme-flow.svg`
 One animated SVG shown at the top of the README (`<img src="explainers/readme-flow.svg" width="100%">`).
 GitHub strips scripts from SVG, so animate with CSS keyframes or SMIL only. Show the parts as boxes
-and one request or record moving through them, with a one-line caption per step. Keep it under
+and one request or record moving through them. The picture must make sense before anything moves:
+draw it complete, and let the animation only highlight. Keep it under
 ~20 KB and readable on a dark and a light page (draw your own background).
 
 # The short video (optional)

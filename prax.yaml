@@ -23,8 +23,11 @@ components:
   - id: C-06
     name: contract registry
     path: ecosystem/CONTRACTS.md
+  - id: C-07
+    name: rebuilds
+    path: rebuilds/
 contracts:
-  provides: ["K-prax-repo@0.2", "K-prax-manifest@0.1"]
+  provides: ["K-prax-repo@0.2", "K-prax-manifest@0.1", "K-prax-rebuild@0.1"]
   depends_on: []
 run:
   install: "none (stdlib only)"
@@ -41,9 +44,9 @@ docs:
   demo: demo/DEMO.md
 explainer:
   file: explainers/index.html
-  published: "https://claude.ai/artifact/UTh6wAi3B7iQc4dyAj7MPP"
+  published: "https://claude.ai/artifact/UTh6wAi3B7iQc4dyAj7MPP"   # method 0.3; the file here is newer
   video: explainers/prax-explainer.mp4   # 60 s, Remotion source in explainers/video/
 built_with:
   model: "Claude (Anthropic), Opus family"
-  date: "2026-10-30"   # method 0.3: 2026-11-13
+  date: "2026-10-30"   # method 0.4: 2026-12-23, Claude Opus 5.6
   language: markdown + python

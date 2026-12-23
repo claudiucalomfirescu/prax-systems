@@ -23,7 +23,7 @@ be out of date in months; the intent and the contracts will not. Without a metho
 2. `tools/prax_check.py <repo> --level silver` passes for each published repo.
 3. A fresh clone of any repo shows the system working from recorded demo data, with no API key.
 4. Contracts shared between repos (log schema, headers) are defined once by an owner and cited by version by consumers.
-5. At least one repo is rebuilt from its prompts by a different model or language (Gold), on the roadmap.
+5. At least one repo is rebuilt from its blueprint in another language or by another model (Gold). Reached on 2026-12-23 with llm-proxy-log in TypeScript.
 
 ## Non-goals
 - Not a framework or a code generator; it is files, templates and a checker.

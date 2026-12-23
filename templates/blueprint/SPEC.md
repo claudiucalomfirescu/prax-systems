@@ -1,6 +1,7 @@
 # Specification · <name>
 
-> Source of truth. If a behaviour is not here, a rebuild may drop it.
+> Source of truth. If a behaviour is not here, a rebuild may drop it. Never point at the code for a
+> definition: a rebuild does not have it.
 > Version: 0.1 · Contracts provided: … · Contracts used: …
 
 ## 1. Glossary
@@ -16,7 +17,11 @@
 
 ### K-<name>@1 (provided)
 Exact shape: routes, headers, request/response examples, tables and columns with types, file
-formats, env vars, CLI flags.
+formats, CLI flags. If another program must compute the same value (an id, a hash), give the exact bytes.
+
+### Settings
+| Name | Default | Meaning |
+|---|---|---|
 
 ### Contracts we depend on
 | Contract | Owner | What we rely on |

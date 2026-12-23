@@ -1,7 +1,8 @@
 # The Prax Systems method
 
-Version 0.3 · 2026-11-13 (0.1: 2026-10-30; 0.2 moved the blueprint into its own folder; 0.3 writes
-down what the first four systems actually do: README diagram, optional video, maintenance prompts)
+Version 0.4 · 2026-12-23. It adds what the [first rebuild](rebuilds/llm-proxy-log-ts/README.md) taught us:
+the spec never points at the code, tests run the system from outside, and Gold has a record the
+checker can read. Earlier versions are in [ROADMAP.md](blueprint/ROADMAP.md).
 
 ## 1. What counts as a "system"
 
@@ -38,7 +39,7 @@ Two cross-cutting records sit beside the layers: **`DECISIONS.md`** (memory: why
 they are) and **`ROADMAP.md`** (direction: what is done, what is next). And one outward-facing
 layer: **`explainers/`** (story: the system told visually to a newcomer).
 
-The four documents of layers 1, 2, 4 and 5 plus DECISIONS and ROADMAP live together in one folder,
+The documents of layers 1, 2, 4 and 5 plus DECISIONS and ROADMAP live together in one folder,
 **`blueprint/`**, never in the repo root. The root stays the front door (README, manifest, code),
 and the folder is the single thing to hand a future model: "here is the blueprint, rebuild it".
 Every README says so near the top, because publishing the blueprint, not only the code, is the
@@ -70,7 +71,12 @@ observable criteria), non-goals, and the **one-sentence pitch**. No implementati
 5. **Quality bars** — performance, limits, security, privacy (as requirements too).
 6. **Out of scope.**
 
-Rule: **if it is not in SPEC.md, a rebuild is allowed to drop it.** Anything you care about goes in.
+Two rules:
+
+- **If it is not in SPEC.md, a rebuild is allowed to drop it.** Anything you care about goes in.
+- **SPEC.md never points at the code for a definition.** "Settings: see gateway.py" is useless to a
+  rebuild, which does not have that file. List every setting with its default. Give the exact bytes when
+  another program must compute the same value (a hash of "the JSON" differs between languages).
 
 ### ARCHITECTURE.md — shape
 A Mermaid diagram of components and flows, a runtime view (processes, ports, files), the data
@@ -92,9 +98,9 @@ tests; rebuild the system in `<language>`") and **P-VERIFY** ("run the acceptanc
 demo against the rebuild and report every R-id that fails"). The prompts are written for a
 *future, more capable* model: say what, not how, unless the how is a contract.
 
-Later work is appended, not rewritten: a maintenance pass or a new feature becomes a new dated
-prompt (`P-08 · Maintenance pass (2026-11-13)`) that names the R-ids it added or changed. The list
-stays the honest history of how the repo was built, and P-REBUILD is updated to cover the new R-ids.
+Later work is appended as a new dated prompt (`P-08 · Maintenance pass (2026-11-13)`) that names the
+R-ids it added or changed. P-REBUILD and P-VERIFY are the exception: keep them current, because they
+are what a rebuild actually runs.
 
 ### ROADMAP.md — direction
 Milestones `M1…` with status (✅ done · 🔜 in progress · ⏳ planned · 💤 parked), each listing the
@@ -138,9 +144,9 @@ See [templates/EXPLAINER_GUIDE.md](templates/EXPLAINER_GUIDE.md).
 
 ### tests/ — the proof you can run
 Acceptance tests named or tagged with the R-ids they prove (`test_R004_logs_every_call`, or a
-docstring line `Proves: R-004, R-005`). Prefer **black-box tests at contract level** (HTTP in,
-HTTP/DB out) because those are the tests that survive a rewrite in another language. Tests must run
-offline (fake upstream LLM).
+docstring line `Proves: R-004, R-005`). **Start the system as a process and talk to it from outside**
+(HTTP in, HTTP and database out). A test that imports the code cannot judge a rebuild in another
+language: in the first rebuild that was 6 tests of 41. Tests must run offline (fake upstream LLM).
 
 ## 4. The workflow
 
@@ -170,32 +176,22 @@ offline (fake upstream LLM).
 ## 5. Rules (the ones that keep you honest)
 
 1. **No code without spec.** A pull request that adds behaviour adds or changes an R-id.
-2. **No R-id without proof.** Every requirement is covered by a test (or marked `manual:` with the
-   demo step that shows it).
+2. **No R-id without proof.** Every requirement is covered by a test, or its row says `manual:` with
+   the demo step that shows it.
 3. **No repo without rebuild prompts.** PROMPTS.md exists and ends with P-REBUILD and P-VERIFY.
 4. **Clone-and-see.** A fresh clone shows the system working from recorded demo data with one
    command and no secrets.
 5. **Publish the blueprint, not just the code.** GOAL, SPEC, ARCHITECTURE, PROMPTS, DECISIONS and
-   ROADMAP live in `blueprint/`, and the README tells readers, near the top, that they can rebuild
-   the project from it with a better model.
+   ROADMAP live in `blueprint/`, and the README says so near the top, in a sentence.
 6. **Secrets stay out.** Keys are env vars; demo data is scrubbed; the explainer works offline.
 7. **Decisions are written down the day they are made**, including autonomous ones.
 8. **Contracts are versioned.** Breaking a contract other systems use means a new version id.
 
 ## 6. Ecosystems: several systems that plug together
 
-When a system is split into sibling repos (as here: proxy-log, proxy-firewall, motors-sim,
-session-console), the shared surface is a set of **contracts** with one *owner* each:
-
-| Contract | Owner | Consumers |
-|---|---|---|
-| `K-openai-chat@1` — OpenAI-compatible `/v1/chat/completions` | (external standard) | all |
-| `K-agent-headers@1` — `X-Agent-User`, `X-Agent-Id`, `X-Session-Id`, `X-Agent-Dept`… | llm-proxy-log | firewall, motors-sim, console |
-| `K-log-schema@1` — SQLite tables `calls` (+ `signals`, `admin_actions` in @2) | llm-proxy-log (@1), llm-proxy-firewall (@2) | firewall, motors-sim, console |
-| `K-firewall-rules@1` — the YAML topics file | llm-proxy-firewall | motors-sim |
-
-The current registry is [ecosystem/CONTRACTS.md](ecosystem/CONTRACTS.md). The owner's SPEC.md
-defines the contract in full. Each consumer's SPEC.md has a **"Contracts we
+When a system is split into sibling repos, the shared surface is a set of **contracts**, such as
+`K-log-schema@1`, the table the proxies write and the console reads. Each has one owner; the registry
+is [ecosystem/CONTRACTS.md](ecosystem/CONTRACTS.md). The owner's SPEC.md defines the contract in full. Each consumer's SPEC.md has a **"Contracts we
 depend on"** section naming the id and version and copying the minimum it relies on. A consumer's
 tests include a fixture produced by the owner (e.g. a demo SQLite file), so a broken contract fails
 the build of the consumer. This is how independent repos can be recombined later without a monster
@@ -207,28 +203,28 @@ depending on a shared package. Each repo stays clonable and runnable alone; the 
 what says two copies still agree. The checker is vendored the same way: copy the latest
 `tools/prax_check.py` from prax-systems when you touch a repo.
 
-## 7. Rebuilding with a future model
+## 7. Rebuilding with a newer model
 
-To regenerate a system:
+1. **Pin** the commit you rebuild from, and write it down.
+2. **Rebuild.** Give the model `prax.yaml`, `blueprint/`, `tests/` and `demo/data/`, but not the code.
+   Paste **P-REBUILD** with the target language. If one prompt drifts, replay P-01… in order.
+3. **Score it with the original's own tests.** Small adapters, with the names of the original programs,
+   start the rebuild instead ([example](rebuilds/llm-proxy-log-ts/adapters/)). Keep the first score.
+   Rewrite only the tests that cannot run from outside.
+4. **Compare the two versions** on the recorded traffic and on unusual requests
+   ([example](rebuilds/llm-proxy-log-ts/compare.py)). Each difference is a bug in one of them or a gap
+   in the spec.
+5. **Record it**: a result for every R-id with its evidence (`result.json`), every place where the
+   model had to guess, and anything that made the test less than fair. Fix the gaps in the blueprint.
 
-1. Give the model `prax.yaml`, GOAL.md, SPEC.md, ARCHITECTURE.md (shape only), the `tests/` and
-   `demo/data/`.
-2. Paste **P-REBUILD** with the target language/runtime.
-3. Run **P-VERIFY**: the acceptance tests (ported if the language changed; the fixtures and the
-   expected HTTP/DB shapes do not change) and the demo walkthrough.
-4. The rebuild passes when every R-id passes and the explainer's story still matches what the demo
-   shows.
+## 8. Levels
 
-The step-by-step prompts P-01… are the *fallback*: if a one-shot rebuild drifts, replay them in
-order.
-
-## 8. Compliance levels
-
-| Level | Means | Checker |
+| Level | Means | Check |
 |---|---|---|
-| **Bronze** | All required files exist; GOAL/SPEC/PROMPTS non-empty; README quickstart | `prax_check.py` exits 0 |
-| **Silver** | Bronze + every R-id cited by at least one test or `manual:` note; demo data present; offline explainer present | `prax_check.py --level silver` |
-| **Gold** | Silver + P-REBUILD has been replayed once by a different model or language and the result passed P-VERIFY; logged in DECISIONS | manual, recorded |
+| **Bronze** | The required files exist and are filled in; the README has a quickstart | `prax_check.py <repo>` |
+| **Silver** | Bronze, and every R-id has a test or a `manual:` check; recorded demo data; an offline explainer | `--level silver` |
+| **Gold** | Silver, and a rebuild in another language or by another model passed every R-id, with evidence | `--level gold --record result.json` |
 
-Target for the first public release of each repo: **Silver**. All four systems built so far pass
-it ([recorded](demo/data/check_ecosystem.txt)); none is Gold yet.
+Silver is the bar for publishing. Gold belongs to a version of the spec: when the spec gains a
+requirement that the record does not prove, the check fails until the system is rebuilt again.
+llm-proxy-log reached Gold at commit `7c95502`.

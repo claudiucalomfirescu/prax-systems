@@ -11,15 +11,17 @@ it already produced.
 You are rebuilding the system described in GOAL.md and SPEC.md (attached), whose current shape is
 in ARCHITECTURE.md. Target language/runtime: <LANGUAGE>. Implement every requirement R-xxx in
 SPEC.md and every contract K-… exactly as specified (routes, headers, schemas, file formats are not
-negotiable; internal structure is yours). Port the acceptance tests in tests/ to <LANGUAGE>
-keeping their R-ids, and keep demo/data/ byte-compatible. Finish with a README quickstart that
-works offline from demo/data/. Report which R-ids you could not satisfy and why.
+negotiable; internal structure is yours). Keep demo/data/ byte-compatible. The tests in
+tests/ start the system as a process: run them against your version through small adapters, and rewrite
+in <LANGUAGE> only those that import the old code. Finish with a README quickstart that works offline
+from demo/data/. Report every place where the documents left you guessing, and what you chose.
 ```
 
 ## P-VERIFY
 ```text
-Run the acceptance tests and the walkthrough in demo/DEMO.md against the rebuild. Produce a table
-of every R-id in SPEC.md with pass/fail/manual and the evidence. Do not change SPEC.md to make a
+Run the acceptance tests and the walkthrough in demo/DEMO.md against the rebuild. Write result.json
+(contract K-prax-rebuild@0.1): for every R-id in SPEC.md, pass or fail and the evidence. Then send the
+recorded demo data through both versions and explain every difference. Do not change SPEC.md to make a
 test pass.
 ```
 

@@ -20,10 +20,7 @@ flowchart LR
 | [llm-session-console](https://github.com/claudiucalomfirescu/llm-session-console) | Drill down into and replay LLM agent sessions | ✅ 33/33 | [open](https://claude.ai/artifact/PezDkCy9QLtZon76eJiGnT) | [73 s](https://github.com/claudiucalomfirescu/llm-session-console/blob/main/explainers/console-explainer.mp4) |
 
 Silver results are recorded in [demo/data/check_ecosystem.txt](../demo/data/check_ecosystem.txt)
-(13 November 2026). Run [demo/check_ecosystem.sh](../demo/check_ecosystem.sh) to check them again.
+(13 November 2026; the repos have moved on since). Run [demo/check_ecosystem.sh](../demo/check_ecosystem.sh) to check them again.
 
-## History
-
-Dated snapshots from the split, kept for the record and not updated:
-[the master plan](history/MASTER_PLAN.md) (30 Oct), [the first morning report](history/MORNING_REPORT.md)
-(31 Oct) and [how the repos were published](history/PUBLISHING.md) (1 Nov).
+llm-proxy-log has also been [rebuilt in TypeScript](../rebuilds/llm-proxy-log-ts/README.md) from its
+blueprint, and is the first to reach Gold (at commit `7c95502`).

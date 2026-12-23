@@ -1,7 +1,8 @@
 // Prax Systems explainer: ~61 s, 1920x1080, 30 fps, silent.
 // Every file name, rule and number comes from this repo: the blueprint files of K-prax-repo@0.2,
 // the six layers of METHOD.md, and the checker results recorded in demo/data/check_ecosystem.txt
-// (13 Nov 2026). Nothing is a mock-up of a result that did not happen.
+// (13 Nov 2026), and the rebuild recorded in rebuilds/llm-proxy-log-ts (23 Dec 2026). Nothing is a
+// mock-up of a result that did not happen.
 import React from "react";
 import {
   AbsoluteFill,
@@ -281,15 +282,15 @@ const Layers: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-/* 5 · Rebuild with a future model */
+/* 5 · The recorded rebuild: rebuilds/llm-proxy-log-ts/result.json and comparison.json */
 const Rebuild: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const flow = ease(f, 40, 40);
-  const checks = ["R-001 forwards unchanged", "R-004 one log row per call", "R-005 user from headers", "R-040 demo runs with no key"]; // llm-proxy-log SPEC
+  const checks = ["34 of 34 requirements", "35 of 35 portable tests", "130 of 130 recorded calls", "    logged identically"];
   return (
     <Frame dur={dur}>
-      <Kicker color={C.prompts}>Rebuild · Gold, next on the roadmap</Kicker>
-      <H>Hand the blueprint to a better model. Prove the result.</H>
+      <Kicker color={C.prompts}>Rebuild · tried in December 2026</Kicker>
+      <H>A new model, another language, the same system.</H>
       <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 120 }}>
         <Appear at={8}>
           <FileBox name="blueprint/" note="of llm-proxy-log, + tests/ + demo/data" color={C.blueprint} style={{ width: 320 }} />
@@ -311,7 +312,7 @@ const Rebuild: React.FC<{ dur: number }> = ({ dur }) => {
               background: C.panel,
             }}
           >
-            <div style={{ fontSize: 34, fontWeight: 800 }}>future model</div>
+            <div style={{ fontSize: 34, fontWeight: 800 }}>newer model</div>
             <div style={{ fontFamily: MONO, fontSize: 24, color: C.prompts, marginTop: 8 }}>P-REBUILD</div>
           </div>
         </Appear>
@@ -319,7 +320,7 @@ const Rebuild: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ width: `${ease(f, 80, 30) * 100}%`, height: 6, background: C.render }} />
         </div>
         <Appear at={95}>
-          <FileBox name="rendering 2" note="any language, e.g. Go" color={C.render} style={{ width: 280 }} />
+          <FileBox name="rendering 2" note="TypeScript, was Python" color={C.render} style={{ width: 280 }} />
         </Appear>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, width: 450, whiteSpace: "nowrap" }}>
           <Appear at={120}>
@@ -328,13 +329,13 @@ const Rebuild: React.FC<{ dur: number }> = ({ dur }) => {
           {checks.map((c, i) => (
             <Appear key={c} at={130 + i * 9} x={20} y={0}>
               <div style={{ fontFamily: MONO, fontSize: 24, color: C.text }}>
-                <Check /> {c}
+                {c.startsWith(" ") ? <span style={{ whiteSpace: "pre" }}>{c}</span> : <><Check /> {c}</>}
               </div>
             </Appear>
           ))}
         </div>
       </div>
-      <Caption at={S(6.8)}>It counts only when the same tests pass on the same recorded demo data.</Caption>
+      <Caption at={S(6.8)}>Same tests, same recorded data. It also caught the original breaking its own spec 3 times.</Caption>
     </Frame>
   );
 };
@@ -353,7 +354,7 @@ const Checker: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Frame dur={dur}>
       <Kicker color={C.proof}>Keep it honest</Kicker>
-      <H>A 140-line checker, copied into every repo.</H>
+      <H>A small checker, copied into every repo.</H>
       <div
         style={{
           marginTop: 44,

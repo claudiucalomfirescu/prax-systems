@@ -15,7 +15,16 @@ You should see `PASS (silver)` and `3/3 requirements covered`. Recorded:
 ```
 Uses `../llm-proxy-log` and the other three when they are cloned next to this repo, otherwise makes
 a shallow clone of each in a temporary folder. Each one should print `PASS (silver)` with all of its
-requirements covered (34, 58, 31 and 33). Recorded: [data/check_ecosystem.txt](data/check_ecosystem.txt) (R-014).
+requirements covered. Recorded: [data/check_ecosystem.txt](data/check_ecosystem.txt) (R-014).
+
+## Check a Gold record
+```bash
+git clone -q https://github.com/claudiucalomfirescu/llm-proxy-log /tmp/llm-proxy-log
+git -C /tmp/llm-proxy-log checkout -q 7c95502
+python3 tools/prax_check.py /tmp/llm-proxy-log --level gold --record rebuilds/llm-proxy-log-ts/result.json
+```
+You should see `PASS (gold)` (R-015). On a later commit it fails if the spec has gained requirements that
+the rebuild never proved.
 
 ## Five-minute walkthrough
 1. Read [METHOD.md](../METHOD.md) §2, the six layers: the method fits in one read (R-101).

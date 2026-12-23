@@ -11,20 +11,21 @@ Produce:
 1. METHOD.md explaining: what counts as a system; the six layers (Intent/GOAL, Contract/SPEC,
    Proof/tests+demo, Recipe/PROMPTS, Shape/ARCHITECTURE, Rendering/code) plus DECISIONS, ROADMAP,
    explainers; the exact content of each required file; the 6-step workflow
-   (Frame, Spec, Prove, Render, Show, Seal); the 8 rules (incl. "publish the blueprint"); ecosystems with versioned contracts and
-   one owner each, code copied between repos rather than imported; how to rebuild with a future
-   model; Bronze/Silver/Gold levels; the README diagram, the optional short video and dated
-   maintenance prompts. Under 400 lines.
+   (Frame, Spec, Prove, Render, Show, Seal); the 8 rules (incl. "publish the blueprint"); ecosystems
+   with versioned contracts and one owner each, code copied between repos rather than imported; how to
+   rebuild with a newer model and record it; Bronze/Silver/Gold levels; the README diagram, the
+   optional short video and dated maintenance prompts. Under 300 lines.
 2. templates/ laid out like a repo (blueprint files under templates/blueprint/, demo/DEMO.md) with
    one template per file in K-prax-repo@0.2, plus EXPLAINER_GUIDE.md.
-3. tools/prax_check.py in <LANGUAGE, default Python stdlib only> implementing R-001…R-013.
+3. tools/prax_check.py in <LANGUAGE, default Python stdlib only> implementing R-001…R-013 and R-015.
 4. examples/minimal: the smallest repo that passes --level silver.
 5. tests/ proving each R-id, named test_R0xx.
-6. demo/check_ecosystem.sh (R-014) and its recorded output in demo/data/.
+6. demo/check_ecosystem.sh (R-014) and its recorded output in demo/data/; one rebuilt system in
+   rebuilds/ with its record (R-016).
 7. ecosystem/CONTRACTS.md: a registry of the shared contracts, each linking to its owner's SPEC.
 8. explainers/index.html: a self-contained animated explainer (see templates/EXPLAINER_GUIDE.md),
    and explainers/readme-flow.svg for the top of the README.
-Keep K-prax-repo@0.2 and K-prax-manifest@0.1 exactly as in SPEC.md.
+Keep K-prax-repo@0.2, K-prax-manifest@0.1 and K-prax-rebuild@0.1 exactly as in SPEC.md.
 ```
 
 ## P-VERIFY
@@ -125,4 +126,20 @@ ecosystem/ with a registry that links to each owner's SPEC, and move the dated s
 ecosystem/history/. Add demo/check_ecosystem.sh that runs Silver on every published sibling, and
 record its output. Fix stale statements (license, roadmap status, paths). Make a ~60 s explainer
 video from the method's own diagrams and the recorded checker results, source in explainers/video/.
+```
+
+### P-08 · Test the claim (2026-12-23)
+- **Delivers:** R-015, R-016, method 0.4, D-015…D-020
+- **Read first:** METHOD.md; from llm-proxy-log at a pinned commit: `prax.yaml`, `blueprint/`, `tests/`, `demo/data/`
+- **Done when:** `python3 -m unittest discover -s tests`, `rebuilds/llm-proxy-log-ts/verify.py` and
+  `compare.py` run, and the README states the result, whatever it is
+
+```text
+Rebuild llm-proxy-log in TypeScript from its blueprint, pinned to one commit, inside this repo. Do not
+read the original proxy until the rebuild has been scored. Score it with the original's own tests,
+unchanged, through adapters. Then send the recorded traffic and unusual requests through both versions
+and explain every difference. Report the result honestly even if the claim fails, including what the
+blueprint left out and what made the test less than fair. Turn the lessons into rules in METHOD.md and
+lines in the templates. Make Gold checkable from the record. Simplify the checker, the README and its
+picture, and remove what no longer earns its place.
 ```
