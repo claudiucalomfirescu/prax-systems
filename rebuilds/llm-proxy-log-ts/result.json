@@ -1,0 +1,239 @@
+{
+  "system": "llm-proxy-log",
+  "commit": "7c95502",
+  "language": "TypeScript on Node v22.24.0",
+  "model": "Claude Opus 5.6",
+  "passed": 34,
+  "total": 34,
+  "original_tests": {
+    "passed": 35,
+    "total": 35,
+    "python_only": 6
+  },
+  "rebuild_tests": {
+    "passed": 11,
+    "total": 11
+  },
+  "requirements": {
+    "R-001": {
+      "result": "pass",
+      "evidence": [
+        "original test_R001_forwards_and_returns_unchanged",
+        "original test_R001_other_paths_pass_through"
+      ]
+    },
+    "R-002": {
+      "result": "pass",
+      "evidence": [
+        "original test_R002_provider_gets_the_real_key_never_the_clients"
+      ]
+    },
+    "R-003": {
+      "result": "pass",
+      "evidence": [
+        "original test_R003_identity_headers_are_stripped_before_forwarding"
+      ]
+    },
+    "R-004": {
+      "result": "pass",
+      "evidence": [
+        "original test_R004_one_row_per_call_with_the_schema"
+      ]
+    },
+    "R-005": {
+      "result": "pass",
+      "evidence": [
+        "original test_R005_identity_columns_from_headers"
+      ]
+    },
+    "R-006": {
+      "result": "pass",
+      "evidence": [
+        "original test_R006_fallback_user_from_key_then_anonymous"
+      ]
+    },
+    "R-007": {
+      "result": "pass",
+      "evidence": [
+        "original test_R007_session_is_derived_when_missing_and_stable_across_turns",
+        "rebuild R007 a derived session id does not depend on the language that computed it"
+      ]
+    },
+    "R-008": {
+      "result": "pass",
+      "evidence": [
+        "original test_R008_other_agent_headers_become_labels"
+      ]
+    },
+    "R-009": {
+      "result": "pass",
+      "evidence": [
+        "original test_R009_token_columns_copied_from_usage"
+      ]
+    },
+    "R-010": {
+      "result": "pass",
+      "evidence": [
+        "original test_R010_provider_errors_pass_through_and_are_logged",
+        "original test_R010_unreachable_provider_is_a_502"
+      ]
+    },
+    "R-011": {
+      "result": "pass",
+      "evidence": [
+        "original test_R011_logging_off_records_nothing"
+      ]
+    },
+    "R-012": {
+      "result": "pass",
+      "evidence": [
+        "original test_R012_a_failing_log_never_changes_the_reply"
+      ]
+    },
+    "R-013": {
+      "result": "pass",
+      "evidence": [
+        "original test_R013_no_secret_reaches_the_log",
+        "rebuild R013 the client's own key is redacted from bodies too"
+      ]
+    },
+    "R-014": {
+      "result": "pass",
+      "evidence": [
+        "original test_R014_old_log_files_are_upgraded"
+      ]
+    },
+    "R-020": {
+      "result": "pass",
+      "evidence": [
+        "rebuild R020 a call that finds no slot in time is refused",
+        "rebuild R020 the limiter waits for the window to move"
+      ]
+    },
+    "R-021": {
+      "result": "pass",
+      "evidence": [
+        "original test_R021_busy_provider_retries_on_free_model",
+        "original test_R021_per_minute_429_retries_on_free_model_not_fallback"
+      ]
+    },
+    "R-022": {
+      "result": "pass",
+      "evidence": [
+        "original test_R022_daily_cap_429_switches_to_fallback_and_stays_there",
+        "original test_R022_daily_cap_seen_in_key_info_goes_straight_to_fallback",
+        "original test_R022_free_model_used_normally",
+        "original test_R022_hanging_free_model_times_out_to_fallback",
+        "original test_R022_provider_504_on_free_model_goes_to_fallback",
+        "rebuild R022 the fallback is asked for the least reasoning, never for none",
+        "rebuild R022 without a configured fallback a free call never becomes a paid one"
+      ]
+    },
+    "R-023": {
+      "result": "pass",
+      "evidence": [
+        "original test_R023_key_usage_since_start_counts_toward_spend_cap",
+        "original test_R023_spend_cap_stops_fallback"
+      ]
+    },
+    "R-024": {
+      "result": "pass",
+      "evidence": [
+        "original test_R024_replay_serves_from_cache",
+        "original test_R024_strict_replay_miss_is_an_error",
+        "rebuild R024 replay does not hand a streamed answer to a caller who did not ask for one"
+      ]
+    },
+    "R-025": {
+      "result": "pass",
+      "evidence": [
+        "original test_R025_gateway_status_endpoint"
+      ]
+    },
+    "R-030": {
+      "result": "pass",
+      "evidence": [
+        "original test_R030_calls_without_bodies_in_time_order"
+      ]
+    },
+    "R-031": {
+      "result": "pass",
+      "evidence": [
+        "original test_R031_one_session_with_bodies_decoded"
+      ]
+    },
+    "R-032": {
+      "result": "pass",
+      "evidence": [
+        "original test_R032_read_only_and_missing_log_is_empty"
+      ]
+    },
+    "R-033": {
+      "result": "pass",
+      "evidence": [
+        "original test_R033_serves_the_page"
+      ]
+    },
+    "R-034": {
+      "result": "pass",
+      "evidence": [
+        "manual: opened the recorded week in a browser: clicking omar filters every panel to his 42 calls, clicking his Lumen Dental session shows the message, tool calls, tool results, answer and follow-up"
+      ]
+    },
+    "R-040": {
+      "result": "pass",
+      "evidence": [
+        "original test_R040_offline_demo_runs_without_a_key"
+      ]
+    },
+    "R-041": {
+      "result": "pass",
+      "evidence": [
+        "original test_R041_recorded_data_loads_once_and_can_be_redated"
+      ]
+    },
+    "R-042": {
+      "result": "pass",
+      "evidence": [
+        "original test_R042_demo_db_fixture_follows_the_log_schema",
+        "rebuild R042 the dashboard opens the original demo.db unchanged"
+      ]
+    },
+    "R-043": {
+      "result": "pass",
+      "evidence": [
+        "rebuild R043 the pacer leaves the asked-for gap between calls"
+      ]
+    },
+    "R-044": {
+      "result": "pass",
+      "evidence": [
+        "manual: one live scenario on a free OpenRouter model, 2026-12-23: 3 tool calls and an answer, logged"
+      ]
+    },
+    "R-100": {
+      "result": "pass",
+      "evidence": [
+        "rebuild R100 R101 every import is a Node built-in or a file of this rebuild"
+      ]
+    },
+    "R-101": {
+      "result": "pass",
+      "evidence": [
+        "rebuild R100 R101 every import is a Node built-in or a file of this rebuild"
+      ]
+    },
+    "R-102": {
+      "result": "pass",
+      "evidence": [
+        "manual: offline run against a stand-in with a fixed 100 ms delay: median duration_ms 103 over 36 calls"
+      ]
+    },
+    "R-103": {
+      "result": "pass",
+      "evidence": [
+        "rebuild R103 the proxy listens on 127.0.0.1 unless told otherwise"
+      ]
+    }
+  }
+}

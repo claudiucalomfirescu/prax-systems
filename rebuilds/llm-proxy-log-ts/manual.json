@@ -1,0 +1,5 @@
+{
+  "R-034": "opened the recorded week in a browser: clicking omar filters every panel to his 42 calls, clicking his Lumen Dental session shows the message, tool calls, tool results, answer and follow-up",
+  "R-044": "one live scenario on a free OpenRouter model, 2026-12-23: 3 tool calls and an answer, logged",
+  "R-102": "offline run against a stand-in with a fixed 100 ms delay: median duration_ms 103 over 36 calls"
+}

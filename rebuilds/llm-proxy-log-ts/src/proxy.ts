@@ -43,7 +43,7 @@ async function answer(req: IncomingMessage, body: Buffer): Promise<Answer> {
 function record(req: IncomingMessage, body: Buffer, a: Answer, started: number): void {
   const secrets = [KEY, bearerToken(req.headers) ?? ""].filter((s) => s.length >= 8);
   const redact = (text: string) =>
-    secrets.reduce((t, s) => t.replaceAll(s, "[REDACTED]"), text).replace(/Bearer [\w.~+/=-]{8,}/g, "Bearer [REDACTED]");
+    secrets.reduce((t, s) => t.replaceAll(s, "[REDACTED]"), text).replace(/Bearer [\w.~+/=-]{8,}/gi, "Bearer [REDACTED]");
   const json = (v: unknown) => (v == null ? null : redact(JSON.stringify(v)));
   const request = parseJson(body);
   const response = parseJson(a.reply.body);

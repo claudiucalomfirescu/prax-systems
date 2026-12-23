@@ -1,0 +1,70 @@
+{
+  "commit": "7c95502",
+  "recorded_calls": 130,
+  "recorded_calls_logged_differently": 0,
+  "differing_columns": {},
+  "edge_cases": {
+    "non-ASCII first message": "same",
+    "message made of parts": "same",
+    "no user message": "same",
+    "no messages": "same",
+    "body is not JSON": {
+      "attempts": [
+        0,
+        1
+      ],
+      "route": [
+        "passthrough",
+        "direct"
+      ]
+    },
+    "error inside a 200": "same",
+    "provider answers plain text": "same",
+    "another model answers": {
+      "upstream_model": [
+        "m:free",
+        "other"
+      ]
+    },
+    "client key inside the message": {
+      "request": [
+        {
+          "model": "m:free",
+          "messages": [
+            {
+              "role": "user",
+              "content": "client-key-12345"
+            }
+          ]
+        },
+        {
+          "model": "m:free",
+          "messages": [
+            {
+              "role": "user",
+              "content": "[REDACTED]"
+            }
+          ]
+        }
+      ]
+    },
+    "bearer token inside the message": "same",
+    "mixed-case labels": "same",
+    "GET passes through": {
+      "attempts": [
+        null,
+        1
+      ],
+      "route": [
+        null,
+        "passthrough"
+      ]
+    },
+    "DELETE passes through": {
+      "rows written": [
+        0,
+        1
+      ]
+    }
+  }
+}

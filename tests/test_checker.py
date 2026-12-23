@@ -1,5 +1,7 @@
-"""Acceptance tests for tools/prax_check.py. Each test cites the R-id it proves."""
+"""Acceptance tests for the checker and its scripts. Each test cites the R-id it proves."""
+import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -23,8 +25,12 @@ class CheckerTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def problems(self, level="silver"):
-        return prax_check.check(self.repo, level)[0]
+    def problems(self, level="silver", record=None):
+        return prax_check.check(self.repo, level, record)[0]
+
+    def add_requirement(self, row):
+        spec = self.repo / "blueprint" / "SPEC.md"
+        spec.write_text(spec.read_text() + row + "\n")
 
     def test_minimal_example_passes_silver(self):
         self.assertEqual(self.problems(), [])
@@ -52,10 +58,15 @@ class CheckerTest(unittest.TestCase):
         self.assertIn("prax.yaml has no 'one_liner'", self.problems("bronze"))
 
     def test_R005_uncovered_requirement_fails_silver(self):
-        spec = self.repo / "blueprint" / "SPEC.md"
-        spec.write_text(spec.read_text() + "| R-042 | something new | test_R042 |\n")
-        self.assertTrue(any("R-042" in p for p in self.problems()))
-        self.assertFalse(any("R-042" in p for p in self.problems("bronze")))
+        self.add_requirement("| R-042 | something new | test_R042 |")
+        self.assertIn("silver: requirements with no test or manual check: R-042", self.problems())
+        self.assertEqual(self.problems("bronze"), [])
+
+    def test_R005_only_a_manual_check_counts_as_manual(self):
+        self.add_requirement("| R-042 | the manual MUST be printable | test_R042 |")
+        self.assertIn("silver: requirements with no test or manual check: R-042", self.problems())
+        self.add_requirement("| R-042 | the manual MUST be printable | manual: print it |")
+        self.assertEqual(self.problems(), [])
 
     def test_R006_empty_demo_data_fails_silver(self):
         for f in (self.repo / "demo" / "data").iterdir():
@@ -99,6 +110,61 @@ class CheckerTest(unittest.TestCase):
         readme = self.repo / "README.md"
         readme.write_text(readme.read_text().replace("blueprint/", "docs/"))
         self.assertIn("README.md does not point readers to blueprint/", self.problems("bronze"))
+
+    def record(self, **changes):
+        requirements = {f"R-00{n}": {"result": "pass", "evidence": ["a test"]} for n in (1, 2, 3)}
+        return {"system": "echo-log", "commit": "abc", "requirements": requirements, **changes}
+
+    def test_R015_gold_needs_a_rebuild_record(self):
+        self.assertEqual(self.problems("gold"), ["gold: needs --record, the result.json of a rebuild"])
+        self.assertEqual(self.problems("gold", self.record()), [])
+
+    def test_R015_gold_needs_every_requirement_to_pass_with_evidence(self):
+        for bad in ({"result": "fail", "evidence": ["x"]}, {"result": "pass", "evidence": []}, {}):
+            with self.subTest(bad=bad):
+                record = self.record()
+                record["requirements"]["R-002"] = bad
+                self.assertEqual(self.problems("gold", record), ["gold: the rebuild does not prove R-002"])
+
+    def test_R015_gold_lapses_when_the_spec_grows(self):
+        self.add_requirement("| R-042 | something new | manual: demo step 9 |")
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems("gold", self.record()), ["gold: the rebuild does not prove R-042"])
+
+    def test_R015_the_record_must_be_for_this_system(self):
+        self.assertEqual(self.problems("gold", self.record(system="other")), ["gold: the record is for other, not for this repo"])
+
+
+class ScriptsTest(unittest.TestCase):
+    def test_R014_ecosystem_check_fails_when_one_system_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            here = Path(tmp) / "prax-systems"
+            for part in ("tools", "demo"):
+                shutil.copytree(ROOT / part, here / part)
+            for name in ("llm-proxy-log", "llm-proxy-firewall", "vxc-motors-sim", "llm-session-console"):
+                shutil.copytree(MINIMAL, Path(tmp) / name)
+
+            def run():
+                return subprocess.run([str(here / "demo" / "check_ecosystem.sh")], capture_output=True, text=True)
+            ok = run()
+            self.assertEqual((ok.returncode, ok.stdout.count("PASS (silver)")), (0, 4), ok.stdout + ok.stderr)
+            (Path(tmp) / "llm-proxy-firewall" / "README.md").unlink()
+            broken = run()
+            self.assertEqual(broken.returncode, 1)
+            self.assertIn("llm-proxy-firewall: FAIL (silver)", broken.stdout)
+
+    def test_R016_the_recorded_rebuild_is_complete(self):
+        rebuild = ROOT / "rebuilds" / "llm-proxy-log-ts"
+        result = json.loads((rebuild / "result.json").read_text())
+        self.assertEqual(result["passed"], result["total"])
+        self.assertEqual(len(result["requirements"]), result["total"])
+        self.assertTrue(all(r["result"] == "pass" and r["evidence"] for r in result["requirements"].values()))
+        comparison = json.loads((rebuild / "comparison.json").read_text())
+        self.assertEqual((comparison["recorded_calls"], comparison["recorded_calls_logged_differently"]), (130, 0))
+        self.assertEqual(comparison["commit"], result["commit"])
+
+    def test_R101_the_method_fits_in_one_read(self):
+        self.assertLess(len((ROOT / "METHOD.md").read_text().splitlines()), 300)
 
 
 if __name__ == "__main__":
