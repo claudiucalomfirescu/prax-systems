@@ -127,8 +127,8 @@ from `file://`) that animates, in order:
    pause / step controls);
 4. **Try it / replicate it** (the exact commands, and how to build your own variant).
 
-It respects `prefers-reduced-motion` and works in light and dark. It is also published as a
-claude.ai artifact; the link goes in README and `prax.yaml`. The checker refuses a Silver explainer
+It respects `prefers-reduced-motion` and works in light and dark. If you also publish it
+somewhere, put the link in `prax.yaml` and keep the page up to date. The checker refuses a Silver explainer
 that loads any script, style or image from the network.
 
 Two smaller visuals sit beside it:

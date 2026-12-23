@@ -3,7 +3,7 @@
 Video: [../prax-explainer.mp4](../prax-explainer.mp4) · 61.5 s · 1920×1080 · 30 fps · no audio ·
 Remotion, all scenes in [`src/Composition.tsx`](src/Composition.tsx). File names, layers and rules
 come from METHOD.md and SPEC.md; the four PASS lines are the real output recorded in
-[`demo/data/check_ecosystem.txt`](../../demo/data/check_ecosystem.txt) (13 Nov 2026); the results in
+[`demo/data/check_ecosystem.txt`](../../demo/data/check_ecosystem.txt) (as recorded on 13 Nov 2026); the results in
 the rebuild scene are recorded in [`rebuilds/llm-proxy-log-ts`](../../rebuilds/llm-proxy-log-ts/README.md)
 (23 Dec 2026).
 
