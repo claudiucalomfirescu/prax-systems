@@ -20,7 +20,9 @@ of the behaviour happens between the parts.
 
 In December 2026 a newer model rebuilt [llm-proxy-log](https://github.com/claudiucalomfirescu/llm-proxy-log),
 a Python logging proxy, in TypeScript from its blueprint. The code is in
-[rebuilds/llm-proxy-log-ts](rebuilds/llm-proxy-log-ts/).
+[rebuilds/llm-proxy-log-ts](rebuilds/llm-proxy-log-ts/). The numbers are for the
+[version that was rebuilt](https://github.com/claudiucalomfirescu/llm-proxy-log/tree/7c95502); the original has gained
+features and requirements since.
 
 | Check | Result |
 |---|---|

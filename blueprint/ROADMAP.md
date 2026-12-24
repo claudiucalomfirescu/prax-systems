@@ -17,7 +17,7 @@ Status: ✅ done · 🔜 in progress · ⏳ planned · 💤 parked
 M8 is the stronger test. The first rebuild was done by a model of the same family as the original's
 author, and it had read some of the original files
 ([details](../rebuilds/llm-proxy-log-ts/README.md#how-fair-was-the-test)). A larger system such as
-llm-proxy-firewall (58 requirements) would also say more than the smallest one does.
+llm-proxy-firewall (66 requirements) would also say more than the smallest one does.
 
 ## Ideas, not commitments
 - A catalogue page generated from every repo's prax.yaml.
